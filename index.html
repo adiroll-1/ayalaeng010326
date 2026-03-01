@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>אנגלית לאט ובטוח – איילה (כיתה ד׳)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary:#4A90E2; --secondary:#F5A623; --success:#22C55E; --error:#EF4444;
+      --bg:#F0F4F8; --card:#FFFFFF; --muted:#6B7280; --border:#E5E7EB;
+    }
+    body{font-family:'Assistant',sans-serif;background:var(--bg);margin:0;padding:18px;color:#111827;}
+    .wrap{max-width:900px;margin:0 auto;}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;}
+    h1{margin:0;font-size:28px;}
+    .small{color:var(--muted);font-size:14px;line-height:1.35;}
+    .card{background:var(--card);border:2px solid var(--border);border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:18px;}
+    .row{display:flex;gap:12px;flex-wrap:wrap;}
+    .pill{border:2px solid var(--primary);background:#fff;color:#0f172a;border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:800;transition:.2s;user-select:none;}
+    .pill.active{background:var(--primary);color:#fff;}
+    .grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px;}
+    @media (min-width:820px){.grid{grid-template-columns:1.25fr .9fr;}}
+    .box{border:2px dashed var(--border);border-radius:18px;padding:12px;background:#FBFDFF;}
+    .modeBtn{border:none;cursor:pointer;border-radius:16px;padding:12px;font-weight:900;font-size:16px;background:#fff;border:2px solid var(--border);transition:.2s;}
+    .modeBtn.active{border-color:var(--primary);box-shadow:0 6px 18px rgba(74,144,226,.18);}
+    .bigEN{font-size:56px;font-weight:900;color:var(--primary);direction:ltr;text-align:center;letter-spacing:.5px;margin:6px 0 0;}
+    .bigHE{font-size:20px;color:var(--muted);text-align:center;margin:8px 0 0;min-height:26px;}
+    .hint{font-size:14px;color:var(--muted);text-align:center;margin-top:6px;}
+    .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+    button.primary{background:var(--primary);color:#fff;border:none;cursor:pointer;border-radius:999px;padding:12px 18px;font-weight:900;font-size:16px;}
+    button.secondary{background:var(--secondary);color:#111827;border:none;cursor:pointer;border-radius:999px;padding:12px 18px;font-weight:900;font-size:16px;}
+    button.good{background:var(--success);color:#fff;border:none;cursor:pointer;border-radius:999px;padding:12px 18px;font-weight:900;font-size:16px;}
+    .input{width:min(560px,92%);padding:14px;border-radius:16px;border:2px solid var(--border);font-size:18px;direction:ltr;text-align:center;outline:none;margin:8px auto 0;display:block;}
+    .feedback{text-align:center;font-weight:900;margin-top:10px;min-height:28px;font-size:20px;}
+    .score{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;color:var(--muted);font-weight:800;}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+    .opt{border:2px solid var(--border);background:#fff;border-radius:16px;padding:12px;cursor:pointer;font-weight:900;transition:.15s;}
+    .opt:hover{border-color:var(--primary);}
+    .toast{font-size:13px;color:var(--muted);text-align:center;margin-top:10px;}
+    .hidden{display:none;}
+    .kpi{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px;}
+    .badge{border:2px solid var(--border);border-radius:999px;padding:6px 10px;font-weight:800;background:#fff;}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>אנגלית לאט ובטוח 🌟</h1>
+      <div class="small">
+        3 מקבצים של 10 דקות ביום • כל מקבץ קצר ומחזיר מילים ישנות כדי שלא יישכחו.<br>
+        עיקרון: <b>שומעים → אומרים → כותבים</b>. אם קשה – מאטים, וזה בסדר.
+      </div>
+    </div>
+    <div class="row">
+      <span class="pill" id="resetBtn" title="איפוס מוחק את ההתקדמות במכשיר">איפוס</span>
+      <span class="pill" id="helpBtn">איך מתרגלים?</span>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="row" style="align-items:center; justify-content:space-between;">
+      <div>
+        <div class="small">בחירת יום:</div>
+        <div class="row" id="dayRow"></div>
+      </div>
+      <div>
+        <div class="small">בחירת מקבץ:</div>
+        <div class="row" id="sessionRow"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="box">
+        <div class="small" style="font-weight:900;">מצב תרגול:</div>
+        <div class="row" style="margin-top:8px;">
+          <button class="modeBtn active" id="mLearn">לימוד</button>
+          <button class="modeBtn" id="mEcho">אקו (שומעת+אומרת)</button>
+          <button class="modeBtn" id="mDict">הכתבה</button>
+          <button class="modeBtn" id="mChoice">בחירה</button>
+        </div>
+
+        <div class="bigEN" id="enWord"></div>
+        <div class="bigHE" id="heWord"></div>
+        <div class="hint" id="hint"></div>
+
+        <div class="controls">
+          <button class="good" id="btnSpeak">השמיעי 🔊</button>
+          <button class="secondary" id="btnSlow">איטי 🐢</button>
+          <button class="secondary" id="btnNormal">רגיל 🚀</button>
+          <button class="secondary" id="btnSpell">איות באותיות</button>
+        </div>
+
+        <div class="kpi" id="kpi"></div>
+
+        <div id="dictArea" class="hidden">
+          <input id="answer" class="input" placeholder="כתבי באנגלית..." autocomplete="off" />
+          <div class="controls">
+            <button class="primary" id="btnCheck">בדיקה ✅</button>
+            <button class="secondary" id="btnHint">רמז ✨</button>
+            <button class="secondary" id="btnShow">הראי תשובה</button>
+          </div>
+          <div class="toast">כלל: אם טעית – שומעים שוב, מתקנים, וכותבים פעם נוספת.</div>
+        </div>
+
+        <div id="choiceArea" class="hidden">
+          <div class="options" id="options"></div>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+        <div class="score" id="score"></div>
+
+        <div class="controls">
+          <button class="secondary" id="btnPrev">← אחורה</button>
+          <button class="primary" id="btnNext">הבא →</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div style="font-weight:900; margin-bottom:6px;">מה עושים עכשיו?</div>
+        <div class="small" id="todayTask"></div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;">
+        <div style="font-weight:900; margin-bottom:6px;">תרגול חופשי לפי נושא</div>
+        <div class="row" id="topicRow"></div>
+        <div class="toast" id="ttsWarn"></div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;">
+        <div class="small">
+          <b>טיפ להטמעה:</b> בכל מילה — 1) לשמוע, 2) להגיד בקול, 3) לכתוב.  
+          אם יש בלבול b/d או p/q — ללחוץ על נושא “bdpq”.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"items": [{"id": "letters:a_a", "cat": "letters", "en": "A a", "he": "example: apple", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:b_b", "cat": "letters", "en": "B b", "he": "example: ball", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:c_c", "cat": "letters", "en": "C c", "he": "example: cat", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:d_d", "cat": "letters", "en": "D d", "he": "example: dog", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:e_e", "cat": "letters", "en": "E e", "he": "example: egg", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:f_f", "cat": "letters", "en": "F f", "he": "example: fish", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:g_g", "cat": "letters", "en": "G g", "he": "example: goat", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:h_h", "cat": "letters", "en": "H h", "he": "example: hat", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:i_i", "cat": "letters", "en": "I i", "he": "example: ice", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:j_j", "cat": "letters", "en": "J j", "he": "example: jam", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:k_k", "cat": "letters", "en": "K k", "he": "example: kite", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:l_l", "cat": "letters", "en": "L l", "he": "example: lion", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:m_m", "cat": "letters", "en": "M m", "he": "example: milk", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:n_n", "cat": "letters", "en": "N n", "he": "example: nose", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:o_o", "cat": "letters", "en": "O o", "he": "example: orange", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:p_p", "cat": "letters", "en": "P p", "he": "example: pen", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:q_q", "cat": "letters", "en": "Q q", "he": "example: queen", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:r_r", "cat": "letters", "en": "R r", "he": "example: red", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:s_s", "cat": "letters", "en": "S s", "he": "example: sun", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:t_t", "cat": "letters", "en": "T t", "he": "example: tree", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:u_u", "cat": "letters", "en": "U u", "he": "example: umbrella", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:v_v", "cat": "letters", "en": "V v", "he": "example: van", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:w_w", "cat": "letters", "en": "W w", "he": "example: water", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:x_x", "cat": "letters", "en": "X x", "he": "example: x-ray", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:y_y", "cat": "letters", "en": "Y y", "he": "example: yellow", "kind": "letter", "tags": ["ABC"]}, {"id": "letters:z_z", "cat": "letters", "en": "Z z", "he": "example: zebra", "kind": "letter", "tags": ["ABC"]}, {"id": "numbers:one", "cat": "numbers", "en": "one", "he": "1", "kind": "number", "tags": ["numbers"]}, {"id": "numbers:two", "cat": "numbers", "en": "two", "he": "2", "kind": "number", "tags": ["numbers"]}, {"id": "numbers:three", "cat": "numbers", "en": "three", "he": "3", "kind": "number", "tags": ["numbers"]}, {"id": "numbers:four", "cat": "numbers", "en": "four", "he": "4", "kind": "number", "tags": ["numbers"]}, {"id": "numbers:five", "cat": "numbers", "en": "five", "he": "5", "kind": "number", "tags": ["numbers"]}, {"id": "numbers:six", "cat": "numbers", "en": "six", "he": "6", "kind": "number", "tags": ["numbers"]}, {"id": "numbers:seven", "cat": "numbers", "en": "seven", "he": "7", "kind": "number", "tags": ["numbers"]}, {"id": "numbers:eight", "cat": "numbers", "en": "eight", "he": "8", "kind": "number", "tags": ["numbers"]}, {"id": "numbers:nine", "cat": "numbers", "en": "nine", "he": "9", "kind": "number", "tags": ["numbers"]}, {"id": "numbers:ten", "cat": "numbers", "en": "ten", "he": "10", "kind": "number", "tags": ["numbers"]}, {"id": "prepositions:in", "cat": "prepositions", "en": "in", "he": "בתוך", "kind": "word", "tags": ["place"]}, {"id": "prepositions:on", "cat": "prepositions", "en": "on", "he": "על", "kind": "word", "tags": ["place"]}, {"id": "prepositions:under", "cat": "prepositions", "en": "under", "he": "מתחת", "kind": "word", "tags": ["place"]}, {"id": "prepositions:between", "cat": "prepositions", "en": "between", "he": "בין", "kind": "word", "tags": ["place"]}, {"id": "prepositions:behind", "cat": "prepositions", "en": "behind", "he": "מאחורי", "kind": "word", "tags": ["place"]}, {"id": "prepositions:on_top_of", "cat": "prepositions", "en": "on top of", "he": "מעל", "kind": "word", "tags": ["place"]}, {"id": "prepositions:next_to", "cat": "prepositions", "en": "next to", "he": "ליד", "kind": "word", "tags": ["place"]}, {"id": "prepositions:in_front_of", "cat": "prepositions", "en": "in front of", "he": "מול/לפני", "kind": "word", "tags": ["place"]}, {"id": "spelling:library", "cat": "spelling", "en": "Library", "he": "ספרייה", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:read", "cat": "spelling", "en": "Read", "he": "לקרוא", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:speak", "cat": "spelling", "en": "Speak", "he": "לדבר", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:wheat", "cat": "spelling", "en": "Wheat", "he": "חיטה", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:list", "cat": "spelling", "en": "List", "he": "רשימה", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:wet", "cat": "spelling", "en": "Wet", "he": "רטוב", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:lost", "cat": "spelling", "en": "Lost", "he": "אבוד/הלך לאיבוד", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:ask", "cat": "spelling", "en": "Ask", "he": "לשאול", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:friend", "cat": "spelling", "en": "Friend", "he": "חבר", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:house", "cat": "spelling", "en": "House", "he": "בית", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:jump", "cat": "spelling", "en": "Jump", "he": "לקפוץ", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:listen", "cat": "spelling", "en": "Listen", "he": "להקשיב", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:see", "cat": "spelling", "en": "See", "he": "לראות", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:can", "cat": "spelling", "en": "Can", "he": "יכול/ה", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:soft", "cat": "spelling", "en": "Soft", "he": "רך", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:long", "cat": "spelling", "en": "Long", "he": "ארוך", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:big", "cat": "spelling", "en": "Big", "he": "גדול", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:tall", "cat": "spelling", "en": "Tall", "he": "גבוה", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:rest", "cat": "spelling", "en": "Rest", "he": "לנוח", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:walk", "cat": "spelling", "en": "Walk", "he": "ללכת", "kind": "word", "tags": ["dictation"]}, {"id": "spelling:run", "cat": "spelling", "en": "Run", "he": "לרוץ", "kind": "word", "tags": ["dictation"]}, {"id": "vocab:has", "cat": "vocab", "en": "has", "he": "יש לו / יש לה / יש לזה", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:sits", "cat": "vocab", "en": "sits", "he": "יושב / יושבת", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:drink", "cat": "vocab", "en": "drink", "he": "לשתות", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:cut", "cat": "vocab", "en": "cut", "he": "לגזור/לחתוך", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:wake_up", "cat": "vocab", "en": "wake up", "he": "להתעורר", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:ride", "cat": "vocab", "en": "ride", "he": "לרכב", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:swim", "cat": "vocab", "en": "swim", "he": "לשחות", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:read", "cat": "vocab", "en": "read", "he": "לקרוא", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:mix", "cat": "vocab", "en": "mix", "he": "לערבב", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:dance", "cat": "vocab", "en": "dance", "he": "לרקוד", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:sing", "cat": "vocab", "en": "sing", "he": "לשיר", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:open", "cat": "vocab", "en": "open", "he": "לפתוח", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:close", "cat": "vocab", "en": "close", "he": "לסגור", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:listen", "cat": "vocab", "en": "listen", "he": "להקשיב", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:walk", "cat": "vocab", "en": "walk", "he": "ללכת", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:stand_up", "cat": "vocab", "en": "stand up", "he": "לעמוד", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:hippo", "cat": "vocab", "en": "hippo", "he": "היפופוטם", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:fox", "cat": "vocab", "en": "fox", "he": "שועל", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:ninja", "cat": "vocab", "en": "ninja", "he": "נינג'ה", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:cab", "cat": "vocab", "en": "cab", "he": "מונית", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:truck", "cat": "vocab", "en": "truck", "he": "משאית", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:tent", "cat": "vocab", "en": "tent", "he": "אוהל", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:quilt", "cat": "vocab", "en": "quilt", "he": "שמיכה סרוגה", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:rock", "cat": "vocab", "en": "rock", "he": "סלע / אבן", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:olympics", "cat": "vocab", "en": "olympics", "he": "אולימפיאדה", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:numbers", "cat": "vocab", "en": "numbers", "he": "מספרים", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:young", "cat": "vocab", "en": "young", "he": "צעיר", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:thin", "cat": "vocab", "en": "thin", "he": "דק / רזה", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:fast", "cat": "vocab", "en": "fast", "he": "מהיר", "kind": "word", "tags": ["meaning"]}, {"id": "vocab:hot", "cat": "vocab", "en": "hot", "he": "חם", "kind": "word", "tags": ["meaning"]}, {"id": "confusables:b", "cat": "confusables", "en": "b", "he": "אות שיכולה להתבלבל עם d", "kind": "letter", "tags": ["bdpq"]}, {"id": "confusables:d", "cat": "confusables", "en": "d", "he": "אות שיכולה להתבלבל עם b", "kind": "letter", "tags": ["bdpq"]}, {"id": "confusables:p", "cat": "confusables", "en": "p", "he": "אות שיכולה להתבלבל עם q", "kind": "letter", "tags": ["bdpq"]}, {"id": "confusables:q", "cat": "confusables", "en": "q", "he": "אות שיכולה להתבלבל עם p", "kind": "letter", "tags": ["bdpq"]}], "dayPlans": [{"day": 1, "title": "יום 1", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["letters:a_a", "letters:b_b", "letters:c_c", "letters:d_d", "letters:e_e", "letters:f_f", "numbers:one"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["letters:a_a", "letters:b_b", "letters:c_c", "letters:d_d", "letters:e_e", "letters:f_f", "spelling:library"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["numbers:one", "numbers:two", "numbers:three", "numbers:four", "numbers:five", "prepositions:in", "prepositions:on"], "suggestedMode": "choice"}]}, {"day": 2, "title": "יום 2", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["letters:a_a", "letters:b_b", "letters:c_c", "letters:d_d", "letters:e_e", "letters:f_f", "numbers:one"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["letters:g_g", "letters:h_h", "letters:i_i", "letters:j_j", "letters:k_k", "letters:l_l", "spelling:speak"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["numbers:six", "numbers:seven", "numbers:eight", "numbers:nine", "numbers:ten", "prepositions:between", "prepositions:behind"], "suggestedMode": "choice"}]}, {"day": 3, "title": "יום 3", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["letters:g_g", "letters:h_h", "letters:i_i", "letters:j_j", "letters:k_k", "letters:l_l", "numbers:six"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["letters:m_m", "letters:n_n", "letters:o_o", "letters:p_p", "letters:q_q", "letters:r_r", "spelling:list"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["prepositions:next_to", "prepositions:in_front_of", "numbers:six", "numbers:seven", "numbers:eight", "numbers:nine", "numbers:ten"], "suggestedMode": "choice"}]}, {"day": 4, "title": "יום 4", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["letters:m_m", "letters:n_n", "letters:o_o", "letters:p_p", "letters:q_q", "letters:r_r", "prepositions:next_to"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["letters:s_s", "letters:t_t", "letters:u_u", "letters:v_v", "letters:w_w", "letters:x_x", "spelling:lost"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["prepositions:next_to", "prepositions:in_front_of", "numbers:one", "numbers:two", "numbers:three", "numbers:four", "numbers:five"], "suggestedMode": "choice"}]}, {"day": 5, "title": "יום 5", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["letters:s_s", "letters:t_t", "letters:u_u", "letters:v_v", "letters:w_w", "letters:x_x", "spelling:lost"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["letters:y_y", "letters:z_z", "spelling:friend", "spelling:house", "letters:s_s", "letters:t_t", "letters:u_u"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["numbers:six", "numbers:seven", "numbers:eight", "numbers:nine", "numbers:ten", "prepositions:between", "prepositions:behind"], "suggestedMode": "choice"}]}, {"day": 6, "title": "יום 6", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["letters:y_y", "letters:z_z", "spelling:friend", "spelling:house", "letters:m_m", "letters:n_n", "letters:o_o"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["spelling:jump", "spelling:listen", "confusables:b", "confusables:d", "letters:y_y", "letters:z_z", "spelling:friend"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["vocab:has", "vocab:sits", "prepositions:next_to", "prepositions:in_front_of", "letters:y_y", "letters:z_z", "spelling:friend"], "suggestedMode": "choice"}]}, {"day": 7, "title": "יום 7", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["spelling:jump", "spelling:listen", "vocab:has", "vocab:sits", "letters:s_s", "letters:t_t", "letters:u_u"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["spelling:see", "spelling:can", "spelling:jump", "spelling:listen", "letters:s_s", "letters:t_t", "letters:u_u"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["vocab:drink", "vocab:cut", "vocab:has", "vocab:sits", "spelling:jump", "spelling:listen", "letters:s_s"], "suggestedMode": "choice"}]}, {"day": 8, "title": "יום 8", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["spelling:see", "spelling:can", "vocab:drink", "vocab:cut", "letters:y_y", "letters:z_z", "spelling:friend"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["spelling:soft", "spelling:long", "confusables:b", "confusables:d", "confusables:p", "confusables:q", "spelling:see"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["vocab:wake_up", "vocab:ride", "vocab:drink", "vocab:cut", "numbers:one", "numbers:two", "numbers:three"], "suggestedMode": "choice"}]}, {"day": 9, "title": "יום 9", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["spelling:soft", "spelling:long", "vocab:wake_up", "vocab:ride", "spelling:jump", "spelling:listen", "vocab:has"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["spelling:big", "spelling:tall", "spelling:soft", "spelling:long", "spelling:jump", "spelling:listen", "letters:g_g"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["vocab:swim", "vocab:read", "vocab:wake_up", "vocab:ride", "vocab:has", "vocab:sits", "numbers:six"], "suggestedMode": "choice"}]}, {"day": 10, "title": "יום 10", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["spelling:big", "spelling:tall", "vocab:swim", "vocab:read", "spelling:see", "spelling:can", "vocab:drink"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["spelling:rest", "spelling:walk", "confusables:b", "confusables:d", "spelling:big", "spelling:tall", "spelling:see"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["vocab:mix", "vocab:dance", "vocab:swim", "vocab:read", "vocab:drink", "vocab:cut", "prepositions:next_to"], "suggestedMode": "choice"}]}, {"day": 11, "title": "יום 11", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["spelling:rest", "spelling:walk", "vocab:mix", "vocab:dance", "spelling:soft", "spelling:long", "vocab:wake_up"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["spelling:rest", "spelling:walk", "spelling:soft", "spelling:long", "letters:s_s", "letters:t_t", "letters:u_u"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["vocab:sing", "vocab:open", "vocab:mix", "vocab:dance", "vocab:wake_up", "vocab:ride", "spelling:rest"], "suggestedMode": "choice"}]}, {"day": 12, "title": "יום 12", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["vocab:sing", "vocab:open", "spelling:big", "spelling:tall", "vocab:swim", "vocab:read", "letters:y_y"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["confusables:b", "confusables:d", "confusables:p", "confusables:q", "spelling:big", "spelling:tall", "letters:y_y"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["vocab:close", "vocab:listen", "vocab:sing", "vocab:open", "vocab:swim", "vocab:read", "spelling:big"], "suggestedMode": "choice"}]}, {"day": 13, "title": "יום 13", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["vocab:close", "vocab:listen", "spelling:rest", "spelling:walk", "vocab:mix", "vocab:dance", "spelling:jump"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["spelling:rest", "spelling:walk", "spelling:jump", "spelling:listen", "letters:a_a", "letters:b_b", "vocab:close"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["vocab:walk", "vocab:stand_up", "vocab:close", "vocab:listen", "vocab:mix", "vocab:dance", "vocab:has"], "suggestedMode": "choice"}]}, {"day": 14, "title": "יום 14", "sessions": [{"name": "מקבץ 1 (חימום + חזרה)", "items": ["vocab:walk", "vocab:stand_up", "vocab:sing", "vocab:open", "spelling:see", "spelling:can", "vocab:drink"], "suggestedMode": "learn"}, {"name": "מקבץ 2 (הכתבה איטית)", "items": ["confusables:b", "confusables:d", "spelling:see", "spelling:can", "letters:a_a", "letters:b_b", "vocab:walk"], "suggestedMode": "dict"}, {"name": "מקבץ 3 (משמעות + חזרה)", "items": ["vocab:hippo", "vocab:fox", "vocab:walk", "vocab:stand_up", "vocab:sing", "vocab:open", "vocab:drink"], "suggestedMode": "choice"}]}]};
+const ITEMS = new Map(DATA.items.map(x => [x.id, x]));
+const LS_KEY = "ayala_en_v2_progress";
+
+function loadProgress(){ try{ const raw=localStorage.getItem(LS_KEY); return raw?JSON.parse(raw):{}; }catch(e){ return {}; } }
+function saveProgress(p){ localStorage.setItem(LS_KEY, JSON.stringify(p)); }
+
+let prog = loadProgress();
+let day = 1;
+let sessionIndex = 0;
+let mode = "learn"; // learn | echo | dict | choice
+let list = [];
+let pos = 0;
+let rate = 0.75;
+let lastSpokenAt = 0;
+
+function speak(text){
+  if(!('speechSynthesis' in window)){
+    document.getElementById('ttsWarn').innerText = "הדפדפן לא תומך בשמע (TTS). נסי כרום/ספארי מעודכן.";
+    return;
+  }
+  const now = Date.now();
+  if(now - lastSpokenAt < 150) return;
+  lastSpokenAt = now;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = rate;
+  window.speechSynthesis.speak(u);
+}
+
+function spellOut(word){
+  const clean = (word||"").replace(/[^A-Za-z]/g,'');
+  if(!clean) return;
+  const letters = clean.split("").join(" - ");
+  speak(letters);
+}
+
+function ensureProg(id){ if(!prog[id]) prog[id] = {streak:0, ok:0, bad:0, seen:0}; }
+
+function pickDue(ids){
+  const scored = ids.map(id => {
+    const p = prog[id] || {streak:0, ok:0, bad:0, seen:0};
+    const score = (p.streak*2) + (p.ok) - (p.bad*3) + Math.min(2, p.seen);
+    return {id, score};
+  });
+  scored.sort((a,b)=>a.score-b.score);
+  return scored.map(x=>x.id);
+}
+
+function setTaskText(){
+  const dayObj = DATA.dayPlans.find(d => d.day===day);
+  const sess = dayObj.sessions[sessionIndex];
+  const modeHint = sess.suggestedMode === "dict" ? "הכתבה" : (sess.suggestedMode==="choice" ? "בחירה" : "לימוד");
+  document.getElementById('todayTask').innerHTML =
+    `<div><b>${dayObj.title}</b> • ${sess.name}</div>
+     <div class="small">המלצה: להתחיל במצב <b>${modeHint}</b>. כל מקבץ קצר — זה מספיק ✅</div>`;
+}
+
+function buildList(){
+  const dayObj = DATA.dayPlans.find(d => d.day===day);
+  const sess = dayObj.sessions[sessionIndex];
+  const ids = sess.items.filter(id => ITEMS.has(id));
+  list = pickDue(ids);
+  pos = 0;
+  setTaskText();
+  render();
+}
+
+function setMode(m){
+  mode = m;
+  document.getElementById('mLearn').classList.toggle('active', m==='learn');
+  document.getElementById('mEcho').classList.toggle('active', m==='echo');
+  document.getElementById('mDict').classList.toggle('active', m==='dict');
+  document.getElementById('mChoice').classList.toggle('active', m==='choice');
+
+  document.getElementById('dictArea').classList.toggle('hidden', m!=='dict');
+  document.getElementById('choiceArea').classList.toggle('hidden', m!=='choice');
+
+  document.getElementById('hint').innerText =
+    (m==='dict') ? "שומעים → אומרים בקול → כותבים. אם קשה: איטי + רמז."
+    : (m==='choice') ? "שומעים ובוחרים את הפירוש הנכון."
+    : (m==='echo') ? "שומעים, ואז אומרים בקול (בלי לכתוב)."
+    : "לימוד: רואים פירוש + שומעים.";
+
+  render();
+}
+
+function curItem(){ return ITEMS.get(list[pos]); }
+function sanitizeEn(s){ return (s||"").toLowerCase().trim().replace(/\s+/g,' '); }
+
+function feedback(msg, good){
+  const el=document.getElementById('feedback');
+  el.innerText=msg;
+  el.style.color = good ? "var(--success)" : "var(--error)";
+}
+
+function makeChoices(correctHe){
+  const all = DATA.items.filter(x => x.he && x.he.length > 0);
+  const pool = all.map(x=>x.he).filter(h=>h!==correctHe);
+  const opts = new Set([correctHe]);
+  while(opts.size < 4 && pool.length){
+    opts.add(pool[Math.floor(Math.random()*pool.length)]);
+  }
+  const arr = Array.from(opts);
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function render(){
+  const it = curItem();
+  if(!it) return;
+
+  ensureProg(it.id);
+  prog[it.id].seen += 1;
+  saveProgress(prog);
+
+  document.getElementById('enWord').innerText = it.en;
+  document.getElementById('heWord').innerText = (mode==='learn') ? it.he : "";
+  document.getElementById('answer').value = "";
+  document.getElementById('score').innerText = `פריט ${pos+1} מתוך ${list.length}`;
+  document.getElementById('feedback').innerText = "";
+
+  const p = prog[it.id];
+  document.getElementById('kpi').innerHTML =
+    `<span class="badge">רצף הצלחות: ${p.streak}</span>
+     <span class="badge">נכון: ${p.ok}</span>
+     <span class="badge">צריך חיזוק: ${p.bad}</span>`;
+
+  if(mode === 'choice'){
+    const opts = makeChoices(it.he);
+    const wrap=document.getElementById('options');
+    wrap.innerHTML="";
+    opts.forEach(o=>{
+      const b=document.createElement('button');
+      b.className="opt";
+      b.innerText=o;
+      b.onclick=()=>grade(o===it.he);
+      wrap.appendChild(b);
+    });
+  }
+
+  if(mode !== 'dict'){
+    speak(it.en);
+  }
+}
+
+function grade(ok){
+  const it=curItem();
+  ensureProg(it.id);
+
+  if(ok){
+    prog[it.id].streak += 1;
+    prog[it.id].ok += 1;
+    feedback("כל הכבוד! ⭐", true);
+  } else {
+    prog[it.id].streak = 0;
+    prog[it.id].bad += 1;
+    feedback("כמעט! שומעים שוב ומתקנים 💪", false);
+  }
+  saveProgress(prog);
+
+  if(ok){
+    setTimeout(()=>next(), 650);
+  } else {
+    if(mode === 'dict') speak(it.en);
+  }
+}
+
+function next(){
+  pos += 1;
+  if(pos >= list.length){
+    document.getElementById('feedback').innerText = "סיימת את המקבץ! 🥳";
+    document.getElementById('feedback').style.color = "var(--success)";
+    pos = list.length - 1;
+    return;
+  }
+  render();
+}
+function prev(){ pos = Math.max(0, pos-1); render(); }
+
+function dictCheck(){
+  const it=curItem();
+  const ans=sanitizeEn(document.getElementById('answer').value);
+  const correct=sanitizeEn(it.en);
+
+  let ok=(ans===correct);
+  if(!ok && it.kind==="letter"){
+    const parts = it.en.split(" ");
+    ok = (ans===parts[0].toLowerCase() || ans===parts[1].toLowerCase());
+  }
+  grade(ok);
+}
+
+function dictHint(){
+  const it=curItem();
+  const clean = it.en.replace(/[^A-Za-z ]/g,'').trim().replace(/ /g,'');
+  if(!clean) return;
+  const first = clean[0];
+  const last = clean[clean.length-1];
+  const mid = "_".repeat(Math.max(0, clean.length-2));
+  document.getElementById('answer').value = (clean.length<=2) ? first : (first + mid + last);
+  document.getElementById('answer').focus();
+}
+
+function dictShow(){
+  const it=curItem();
+  document.getElementById('answer').value = it.en;
+  document.getElementById('answer').focus();
+}
+
+function buildDayButtons(){
+  const dayRow=document.getElementById('dayRow');
+  dayRow.innerHTML="";
+  for(let d=1; d<=DATA.dayPlans.length; d++){
+    const s=document.createElement('span');
+    s.className="pill" + (d===day ? " active" : "");
+    s.innerText=d;
+    s.onclick=()=>{ day=d; sessionIndex=0; buildDayButtons(); buildSessionButtons(); buildList(); };
+    dayRow.appendChild(s);
+  }
+}
+function buildSessionButtons(){
+  const row=document.getElementById('sessionRow');
+  row.innerHTML="";
+  const sessions=DATA.dayPlans.find(x=>x.day===day).sessions;
+  sessions.forEach((s,i)=>{
+    const b=document.createElement('span');
+    b.className="pill" + (i===sessionIndex ? " active" : "");
+    b.innerText=(i+1);
+    b.onclick=()=>{ sessionIndex=i; buildSessionButtons(); buildList(); };
+    row.appendChild(b);
+  });
+}
+function buildTopicButtons(){
+  const topics=[
+    {name:"אותיות ABC", cat:"letters"},
+    {name:"מספרים 1–10", cat:"numbers"},
+    {name:"מילות מיקום", cat:"prepositions"},
+    {name:"מילים להכתבה", cat:"spelling"},
+    {name:"אוצר מילים", cat:"vocab"},
+    {name:"bdpq (בלבול אותיות)", cat:"confusables"},
+  ];
+  const row=document.getElementById('topicRow');
+  row.innerHTML="";
+  topics.forEach(t=>{
+    const b=document.createElement('span');
+    b.className="pill";
+    b.innerText=t.name;
+    b.onclick=()=>{
+      list = DATA.items.filter(x=>x.cat===t.cat).map(x=>x.id);
+      pos=0;
+      document.getElementById('todayTask').innerHTML = "<b>תרגול חופשי:</b> " + t.name;
+      render();
+    };
+    row.appendChild(b);
+  });
+}
+
+document.getElementById('btnSpeak').onclick=()=>speak(curItem().en);
+document.getElementById('btnSlow').onclick=()=>{ rate=0.6; speak(curItem().en); };
+document.getElementById('btnNormal').onclick=()=>{ rate=0.85; speak(curItem().en); };
+document.getElementById('btnSpell').onclick=()=>spellOut(curItem().en);
+
+document.getElementById('mLearn').onclick=()=>setMode('learn');
+document.getElementById('mEcho').onclick=()=>setMode('echo');
+document.getElementById('mDict').onclick=()=>setMode('dict');
+document.getElementById('mChoice').onclick=()=>setMode('choice');
+
+document.getElementById('btnCheck').onclick=dictCheck;
+document.getElementById('btnHint').onclick=dictHint;
+document.getElementById('btnShow').onclick=dictShow;
+
+document.getElementById('btnNext').onclick=next;
+document.getElementById('btnPrev').onclick=prev;
+
+document.getElementById('answer').addEventListener('keydown', (e)=>{ if(e.key==='Enter') dictCheck(); });
+
+document.getElementById('helpBtn').onclick=()=>{
+  alert(
+`איך לתרגל (2 דקות):
+1) בחרי יום → מקבץ 1/2/3 (כל מקבץ קצר).
+2) בכל מילה: שומעים → אומרים בקול → כותבים.
+3) "אקו" מתאים לפני כתיבה (מוריד לחץ).
+4) בהכתבה: אם טעית – שומעים שוב ומתקנים (זה חלק מהלמידה).
+5) אם מתבלבלים b/d או p/q – עברי ל"bdpq".`
+  );
+};
+
+document.getElementById('resetBtn').onclick=()=>{
+  const ok=confirm("לאפס התקדמות? זה ימחק את ההצלחות ששמרנו במכשיר.");
+  if(ok){ localStorage.removeItem(LS_KEY); prog={}; buildList(); }
+};
+
+buildDayButtons();
+buildSessionButtons();
+buildTopicButtons();
+buildList();
+setMode('learn');
+</script>
+</body>
+</html>
